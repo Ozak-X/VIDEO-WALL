@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SL Video Wall</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Inter:wght@300;400;500&display=swap');
+
+  [data-theme="dark"] {
+    --bg:#060606;--surface:#0e0e0e;--border:#282828;--border-hi:#505050;
+    --text:#dedad2;--muted:#a0a0a0;--dim:#4a4a4a;--accent:#d6cfba;
+    --white:#f4f1ea;--red:#c0504a;--green:#6a9e6a;--rune-bg:rgba(255,255,255,0.016);
+  }
+  [data-theme="light"] {
+    --bg:#f5f2eb;--surface:#ede9df;--border:#d4cfc4;--border-hi:#a09890;
+    --text:#2a2620;--muted:#6b6560;--dim:#b0aaa0;--accent:#6b5e4a;
+    --white:#1a1612;--red:#a03030;--green:#4a7a4a;--rune-bg:rgba(0,0,0,0.025);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:4rem 1.5rem 6rem;overflow-x:hidden;font-size:15px;line-height:1.6;transition:background 0.4s,color 0.4s}
+  body::before{content:'ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚾ ᛁ ᛇ ᛈ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛞ ᛟ';position:fixed;top:0;left:0;right:0;bottom:0;font-size:13px;color:var(--rune-bg);letter-spacing:22px;line-height:3.2;pointer-events:none;z-index:0;padding:2rem}
+  .wrap{width:100%;max-width:680px;position:relative;z-index:1}
+
+  /* THEME SWITCH */
+  .theme-switch{position:fixed;top:1.2rem;right:1.5rem;z-index:100;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .switch-row{display:flex;gap:4px}
+  .theme-btn{background:var(--surface);border:1px solid var(--border-hi);color:var(--muted);font-family:'Cinzel',serif;font-size:8px;letter-spacing:3px;text-transform:uppercase;padding:7px 12px;cursor:pointer;transition:all 0.2s}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .theme-btn.active{border-color:var(--accent);color:var(--accent);background:var(--bg)}
+
+  /* HEADER */
+  .header{text-align:center;margin-bottom:3rem}
+  .eyebrow{font-family:'Cinzel',serif;font-size:9px;letter-spacing:7px;color:var(--dim);text-transform:uppercase;margin-bottom:1.4rem}
+  h1{font-family:'Cinzel',serif;font-size:2.4rem;font-weight:900;color:var(--white);letter-spacing:8px;text-transform:uppercase;line-height:1;margin-bottom:0.6rem}
+  .by-line{font-size:14px;color:var(--muted);font-style:italic;margin-top:0.3rem}
+  .by-line em{color:var(--accent);font-style:normal;font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px}
+  .tagline{font-size:14px;font-weight:300;color:var(--muted);margin-top:0.3rem}
+  .hr{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border-hi) 30%,var(--border-hi) 70%,transparent);margin:2.5rem 0}
+
+  /* SECTION */
+  .section{margin-bottom:2rem}
+  .section-head{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem}
+  .s-rune{font-family:'Cinzel',serif;font-size:20px;color:var(--accent);width:28px;text-align:center;flex-shrink:0}
+  .s-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--white);text-transform:uppercase}
+  .s-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border-hi),transparent)}
+  .field-label{font-size:13px;font-weight:500;color:var(--muted);display:block;margin-bottom:8px}
+
+  input[type="text"]{width:100%;background:var(--surface);border:1px solid var(--border-hi);padding:13px 16px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color 0.3s;margin-bottom:1rem}
+  input[type="text"]:focus{border-color:var(--accent)}
+  input[type="text"]::placeholder{color:var(--dim)}
+
+  /* GRID SELECTOR */
+  .grid-options{display:flex;gap:8px;margin-bottom:1.5rem}
+  .grid-opt{flex:1;border:1px solid var(--border);background:var(--surface);padding:14px 8px;text-align:center;cursor:pointer;transition:all 0.2s}
+  .grid-opt:hover{border-color:var(--border-hi)}
+  .grid-opt.active{border-color:var(--accent);background:rgba(214,207,186,0.05)}
+  .grid-opt .go-grid{display:grid;gap:2px;margin:0 auto 8px;width:36px}
+  .grid-opt .go-cell{background:var(--border-hi);border-radius:1px}
+  .grid-opt.active .go-cell{background:var(--accent)}
+  .grid-opt .go-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .grid-opt.active .go-label{color:var(--accent)}
+
+  /* PREVIEW WALL */
+  .wall-preview{display:none;margin-top:1.2rem}
+  .wall-preview.show{display:block}
+  .wall-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
+  .wall-grid{display:grid;gap:2px;background:var(--border);border:1px solid var(--border-hi);padding:2px;width:100%;aspect-ratio:16/9}
+  .wall-cell{background:#000;position:relative;overflow:hidden}
+  .wall-cell video{position:absolute;top:0;height:100%;object-fit:cover}
+  .wall-cell .cell-num{position:absolute;top:4px;left:4px;font-family:'Cinzel',serif;font-size:8px;color:rgba(255,255,255,0.5);z-index:2;background:rgba(0,0,0,0.5);padding:2px 5px;letter-spacing:1px}
+
+  /* BTN */
+  .btn{width:100%;padding:18px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:6px;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:color 0.3s;margin-top:0.5rem}
+  .btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--accent);transition:left 0.3s ease;z-index:0}
+  .btn:hover::before{left:0}
+  .btn:hover{color:var(--bg)}
+  .btn span{position:relative;z-index:1}
+  .btn-deco{display:flex;justify-content:space-between;margin-top:8px;font-family:'Cinzel',serif;font-size:14px;color:var(--dim);letter-spacing:3px}
+
+  /* RESULTS */
+  .results{display:none;margin-top:2rem}
+  .results.show{display:block}
+  .results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1rem}
+  .result-cell{border:1px solid var(--border);background:var(--surface);padding:10px 12px;position:relative}
+  .result-cell::before{content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}
+  .rc-num{font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:5px}
+  .rc-url{font-size:10px;color:var(--muted);word-break:break-all;line-height:1.5;margin-bottom:8px;max-height:40px;overflow:hidden}
+  .rc-copy{width:100%;background:transparent;border:1px solid var(--border-hi);color:var(--muted);font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:5px;cursor:pointer;transition:all 0.2s}
+  .rc-copy:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* LSL BOX */
+  .lsl-box{border:1px solid var(--border-hi);background:var(--surface);padding:1.2rem 1.4rem;margin-top:1rem}
+  .lsl-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .lsl-code{font-family:monospace;font-size:11px;color:var(--muted);line-height:1.8;white-space:pre;overflow-x:auto;max-height:200px;overflow-y:auto}
+  .lsl-copy{background:transparent;border:1px solid var(--border-hi);color:var(--muted);font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;cursor:pointer;transition:all 0.2s}
+  .lsl-copy:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* INFO */
+  .info-box{border:1px solid #1e2d1e;background:#080e08;padding:1.2rem 1.4rem;margin-top:1rem}
+  .info-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--green);text-transform:uppercase;margin-bottom:8px}
+  .info-text{font-size:13px;color:var(--muted);line-height:1.9}
+  .info-text strong{color:var(--white)}
+
+  .footer-runes{text-align:center;font-family:'Cinzel',serif;font-size:14px;letter-spacing:8px;color:var(--dim);margin-top:4rem}
+</style>
+</head>
+<body>
+
+<div class="theme-switch">
+  <div class="switch-row">
+    <button class="theme-btn active" id="btnDark" onclick="setTheme('dark')">☽ Dark</button>
+    <button class="theme-btn" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <p class="eyebrow">Secundus Vita · Video Wall Tool</p>
+    <h1>SL Video Wall</h1>
+    <p class="by-line">by <em>Øzak</em></p>
+    <p class="tagline">Split one video across a 3×3 prim grid in Second Life</p>
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- SOURCE -->
+  <div class="section">
+    <div class="section-head"><span class="s-rune">ᚢ</span><span class="s-title">I — Video Source</span><div class="s-line"></div></div>
+    <span class="field-label">Dropbox / Google Drive / OneDrive / Direct .mp4 link</span>
+    <input type="text" id="videoUrl" placeholder="https://www.dropbox.com/… or any direct video URL" oninput="resetAll()" />
+    <button class="btn" onclick="loadPreview()"><span>ᛈ &nbsp; Preview Wall &nbsp; ᛈ</span></button>
+
+    <div class="wall-preview" id="wallPreview">
+      <p class="wall-label" style="margin-top:1rem">Live Preview — 3×3 grid</p>
+      <div class="wall-grid" id="wallGrid" style="grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)"></div>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="section">
+    <div class="section-head"><span class="s-rune">ᚦ</span><span class="s-title">II — Playback Options</span><div class="s-line"></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <div class="grid-opt active" style="flex:none;width:auto;padding:8px 14px;display:flex;align-items:center;gap:8px" onclick="toggleOpt(this,'autoplay')">
+        <input type="checkbox" id="autoplay" checked style="display:none">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent)" id="dot_autoplay"></div>
+        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--white);text-transform:uppercase">Autoplay</span>
+      </div>
+      <div class="grid-opt active" style="flex:none;width:auto;padding:8px 14px;display:flex;align-items:center;gap:8px" onclick="toggleOpt(this,'loop')">
+        <input type="checkbox" id="loop" checked style="display:none">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent)" id="dot_loop"></div>
+        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--white);text-transform:uppercase">Loop</span>
+      </div>
+      <div class="grid-opt active" style="flex:none;width:auto;padding:8px 14px;display:flex;align-items:center;gap:8px" onclick="toggleOpt(this,'mute')">
+        <input type="checkbox" id="mute" checked style="display:none">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent)" id="dot_mute"></div>
+        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--white);text-transform:uppercase">Muted</span>
+      </div>
+      <div class="grid-opt active" style="flex:none;width:auto;padding:8px 14px;display:flex;align-items:center;gap:8px" onclick="toggleOpt(this,'hidecontrols')">
+        <input type="checkbox" id="hidecontrols" checked style="display:none">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent)" id="dot_hidecontrols"></div>
+        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--white);text-transform:uppercase">Hide Controls</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hr"></div>
+
+  <button class="btn" onclick="generate()"><span>ᚷ &nbsp; Generate 9 Wall Links &nbsp; ᚷ</span></button>
+  <div class="btn-deco"><span>ᚠ ᚢ ᚦ</span><span>ᚦ ᚢ ᚠ</span></div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+
+    <div class="section-head" style="margin-top:1.5rem">
+      <span class="s-rune">ᛃ</span>
+      <span class="s-title">9 Generated Links</span>
+      <div class="s-line"></div>
+    </div>
+
+    <div class="results-grid" id="resultsGrid"></div>
+
+    <!-- LSL SCRIPT -->
+    <div class="lsl-box">
+      <div class="lsl-title">
+        LSL Script — paste in root prim
+        <button class="lsl-copy" onclick="copyLSL()">Copy Script</button>
+      </div>
+      <div class="lsl-code" id="lslCode"></div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-title">How to set up in Second Life</div>
+      <div class="info-text">
+        <strong>① Number your prims</strong> — name each prim P1 to P9 (top-left to bottom-right)<br>
+        <strong>② Link them</strong> — select all → Ctrl+L (name the root prim "root")<br>
+        <strong>③ Add the script</strong> — paste the LSL script into the root prim content<br>
+        <strong>④ Reset the script</strong> — it auto-applies each URL to the correct prim<br>
+        <strong>⑤ Done</strong> — your 3×3 video wall is live ✦
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-runes">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ</p>
+</div>
+
+<script>
+// THEME
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('sl_wall_theme',t);
+  document.getElementById('btnDark').classList.toggle('active',t==='dark');
+  document.getElementById('btnLight').classList.toggle('active',t==='light');
+}
+(function(){setTheme(localStorage.getItem('sl_wall_theme')||'dark')})();
+
+function toggleOpt(el,id){
+  el.classList.toggle('active');
+  const cb=document.getElementById(id);
+  cb.checked=!cb.checked;
+  document.getElementById('dot_'+id).style.background=cb.checked?'var(--accent)':'var(--border-hi)';
+}
+
+function toDirectUrl(url){
+  if(url.includes('dropbox.com')){
+    let d=url.replace('www.dropbox.com','dl.dropboxusercontent.com').replace('?dl=0','').replace('&dl=0','');
+    if(!d.includes('dl=1')&&!d.includes('raw=1')) d+=(d.includes('?')?'&':'?')+'raw=1';
+    return d;
+  }
+  if(url.includes('drive.google.com')){const m=url.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return`https://drive.google.com/uc?export=download&id=${m[1]}`;}
+  return url;
+}
+
+function buildWallUrl(col,row,cols,rows){
+  const url=document.getElementById('videoUrl').value.trim();
+  const p=new URLSearchParams();
+  p.set('url',url);
+  p.set('col',col);
+  p.set('row',row);
+  p.set('cols',cols);
+  p.set('rows',rows);
+  if(document.getElementById('autoplay').checked) p.set('autoplay','1');
+  if(document.getElementById('loop').checked) p.set('loop','1');
+  if(document.getElementById('mute').checked) p.set('mute','1');
+  if(document.getElementById('hidecontrols').checked) p.set('hidecontrols','1');
+  const base=window.location.href.replace('videowall.html','').replace(/\/+$/,'');
+  return base+'/wall-player.html?'+p.toString();
+}
+
+function resetAll(){
+  document.getElementById('wallPreview').classList.remove('show');
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('wallGrid').innerHTML='';
+}
+
+function loadPreview(){
+  const url=document.getElementById('videoUrl').value.trim();
+  if(!url.startsWith('http')){alert('Please paste a valid video link.');return;}
+  const direct=toDirectUrl(url);
+  const grid=document.getElementById('wallGrid');
+  grid.innerHTML='';
+  const cols=3,rows=3;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const cell=document.createElement('div');
+      cell.className='wall-cell';
+      const num=document.createElement('span');
+      num.className='cell-num';
+      num.textContent='P'+(r*cols+c+1);
+      const video=document.createElement('video');
+      video.playsinline=true;
+      video.muted=true;
+      video.autoplay=true;
+      video.loop=true;
+      // CSS trick to show only this cell's portion
+      const pct=100*cols;
+      const x=c*100;
+      const y=r*100;
+      video.style.cssText=`position:absolute;top:-${y}%;left:-${x}%;width:${pct}%;height:${pct}%;object-fit:cover`;
+      video.src=direct;
+      video.load();
+      video.play().catch(()=>{});
+      cell.appendChild(num);
+      cell.appendChild(video);
+      grid.appendChild(cell);
+    }
+  }
+  document.getElementById('wallPreview').classList.add('show');
+  document.getElementById('wallPreview').scrollIntoView({behavior:'smooth'});
+}
+
+function generate(){
+  const url=document.getElementById('videoUrl').value.trim();
+  if(!url.startsWith('http')){alert('Please paste a valid video link first.');return;}
+  const cols=3,rows=3;
+  const grid=document.getElementById('resultsGrid');
+  grid.innerHTML='';
+  const urls=[];
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const pnum=r*cols+c+1;
+      const wallUrl=buildWallUrl(c,r,cols,rows);
+      urls.push(wallUrl);
+      const cell=document.createElement('div');
+      cell.className='result-cell';
+      cell.innerHTML=`
+        <div class="rc-num">Prim P${pnum} — row ${r+1} col ${c+1}</div>
+        <div class="rc-url" id="wurl_${pnum}">${wallUrl}</div>
+        <button class="rc-copy" onclick="copyWallUrl(${pnum},this)">Copy P${pnum}</button>`;
+      grid.appendChild(cell);
+    }
+  }
+  // Generate LSL script
+  let lsl=`// ============================================================\n// SL VIDEO WALL 3x3 — LSL Script\n// by Ozak\n// Paste in root prim of your linked 3x3 prim set\n// Name your prims P1 to P9 (top-left to bottom-right)\n// ============================================================\n\n`;
+  lsl+=`// URLs generated by SL Video Wall tool\n`;
+  urls.forEach((u,i)=>{lsl+=`string URL_P${i+1} = "${u}";\n`;});
+  lsl+=`\nlist PRIM_NAMES = ["P1","P2","P3","P4","P5","P6","P7","P8","P9"];\nlist PRIM_URLS  = [URL_P1,URL_P2,URL_P3,URL_P4,URL_P5,URL_P6,URL_P7,URL_P8,URL_P9];\n\napplyMedia(integer linkNum, string url) {\n    llSetLinkMedia(linkNum, 0, [\n        PRIM_MEDIA_CURRENT_URL, url,\n        PRIM_MEDIA_HOME_URL,    url,\n        PRIM_MEDIA_AUTO_PLAY,   TRUE,\n        PRIM_MEDIA_CONTROLS,    PRIM_MEDIA_CONTROLS_MINI,\n        PRIM_MEDIA_WIDTH_PIXELS,  1280,\n        PRIM_MEDIA_HEIGHT_PIXELS, 720\n    ]);\n}\n\ndefault {\n    state_entry() {\n        integer total = llGetNumberOfPrims();\n        integer i;\n        for (i = 1; i <= total; i++) {\n            string primName = llGetLinkName(i);\n            integer idx = llListFindList(PRIM_NAMES, [primName]);\n            if (idx != -1) {\n                string url = llList2String(PRIM_URLS, idx);\n                applyMedia(i, url);\n                llSleep(0.2);\n            }\n        }\n        llOwnerSay("Video wall 3x3 ready! " + (string)total + " prims scanned. ✦");\n    }\n\n    touch_start(integer n) {\n        // Touch root prim to reapply all media\n        llResetScript();\n    }\n}`;
+
+  document.getElementById('lslCode').textContent=lsl;
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+function copyWallUrl(num,btn){
+  const txt=document.getElementById('wurl_'+num).textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const orig=btn.textContent;
+    btn.textContent='Copied ✦';
+    setTimeout(()=>btn.textContent=orig,2000);
+  });
+}
+
+function copyLSL(){
+  const txt=document.getElementById('lslCode').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.querySelector('.lsl-copy');
+    btn.textContent='Copied ✦';
+    setTimeout(()=>btn.textContent='Copy Script',2000);
+  });
+}
+</script>
+</body>
+</html>

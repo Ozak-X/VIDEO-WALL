@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000}
+  video{position:absolute;object-fit:cover}
+</style>
+</head>
+<body>
+<script>
+  const p=new URLSearchParams(window.location.search);
+  const url=p.get('url');
+  const col=parseInt(p.get('col')||0);
+  const row=parseInt(p.get('row')||0);
+  const cols=parseInt(p.get('cols')||3);
+  const rows=parseInt(p.get('rows')||3);
+  const autoplay=p.get('autoplay')==='1';
+  const loop=p.get('loop')==='1';
+  const mute=p.get('mute')==='1';
+  const hidecontrols=p.get('hidecontrols')==='1';
+
+  if(url){
+    let directUrl=url.replace('www.dropbox.com','dl.dropboxusercontent.com').replace('?dl=0','').replace('&dl=0','');
+    if(!directUrl.includes('dl=1')&&!directUrl.includes('raw=1'))
+      directUrl+=(directUrl.includes('?')?'&':'?')+'raw=1';
+
+    const video=document.createElement('video');
+    video.src=directUrl;
+    if(autoplay) video.autoplay=true;
+    if(loop) video.loop=true;
+    if(mute) video.muted=true;
+    if(!hidecontrols) video.controls=true;
+    video.playsInline=true;
+
+    // Position video to show only this cell's portion
+    // Width = cols * 100%, offset by col
+    const wPct=cols*100;
+    const hPct=rows*100;
+    const leftPct=-(col*100);
+    const topPct=-(row*100);
+    video.style.cssText=`width:${wPct}%;height:${hPct}%;left:${leftPct}%;top:${topPct}%`;
+
+    document.body.appendChild(video);
+  }
+</script>
+</body>
+</html>
